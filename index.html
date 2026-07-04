@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Hệ Thống Nhận Diện Ngôn Ngữ Ký Hiệu Tay</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#002109",
+                        "on-tertiary": "#3f2e00",
+                        "inverse-surface": "#dae2fd",
+                        "secondary": "#ffb3ad",
+                        "on-secondary-fixed-variant": "#930013",
+                        "surface-tint": "#4ae176",
+                        "outline-variant": "#3d4a3d",
+                        "on-primary-container": "#004b1e",
+                        "surface-container-highest": "#2d3449",
+                        "on-background": "#dae2fd",
+                        "on-surface-variant": "#bccbb9",
+                        "secondary-fixed": "#ffdad7",
+                        "primary": "#4be277",
+                        "on-primary-fixed-variant": "#005321",
+                        "tertiary-container": "#d7a400",
+                        "on-tertiary-fixed": "#251a00",
+                        "tertiary-fixed": "#ffdf9a",
+                        "primary-fixed-dim": "#4ae176",
+                        "error-container": "#93000a",
+                        "surface-container": "#171f33",
+                        "on-secondary": "#68000a",
+                        "surface-variant": "#2d3449",
+                        "primary-fixed": "#6bff8f",
+                        "inverse-primary": "#006e2f",
+                        "surface-dim": "#0b1326",
+                        "on-tertiary-fixed-variant": "#5a4300",
+                        "surface-bright": "#31394d",
+                        "on-primary": "#003915",
+                        "on-secondary-container": "#ffaea8",
+                        "primary-container": "#22c55e",
+                        "error": "#ffb4ab",
+                        "on-error": "#690005",
+                        "tertiary": "#f7bf1e",
+                        "tertiary-fixed-dim": "#f7be1d",
+                        "on-error-container": "#ffdad6",
+                        "secondary-container": "#a40217",
+                        "surface-container-low": "#131b2e",
+                        "surface-container-high": "#222a3d",
+                        "on-secondary-fixed": "#410004",
+                        "outline": "#869585",
+                        "surface": "#0b1326",
+                        "background": "#0b1326",
+                        "secondary-fixed-dim": "#ffb3ad",
+                        "on-surface": "#dae2fd",
+                        "inverse-on-surface": "#283044",
+                        "surface-container-lowest": "#060e20",
+                        "on-tertiary-container": "#523d00"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "container-max": "1440px",
+                        "gutter": "24px",
+                        "stack-lg": "32px",
+                        "margin-page": "32px",
+                        "stack-md": "16px",
+                        "panel-padding": "24px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-xl": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                        "headline-xl": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Premium Dark Theme Background */
+        body {
+            position: relative;
+            background-color: #080d19;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(74, 225, 118, 0.04) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(164, 2, 23, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(247, 191, 30, 0.02) 0%, transparent 60%);
+            background-attachment: fixed;
+        }
+
+        /* Fine Grid Overlay */
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.005) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 255, 255, 0.005) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Glassmorphic Card Styles */
+        .glass-panel {
+            background: rgba(23, 31, 51, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-panel:hover {
+            border-color: rgba(74, 225, 118, 0.15);
+            box-shadow: 0 12px 40px 0 rgba(74, 225, 118, 0.04);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(8, 13, 25, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(74, 225, 118, 0.3);
+        }
+
+        /* Glow utilities */
+        .glow-green {
+            box-shadow: 0 0 12px rgba(74, 225, 118, 0.4), 0 0 4px rgba(74, 225, 118, 0.2);
+        }
+        .glow-red {
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.4), 0 0 4px rgba(239, 68, 68, 0.2);
+        }
+        .text-glow {
+            text-shadow: 0 0 10px rgba(74, 225, 118, 0.5), 0 0 2px rgba(74, 225, 118, 0.3);
+        }
+        .text-glow-orange {
+            text-shadow: 0 0 10px rgba(247, 191, 30, 0.4), 0 0 2px rgba(247, 191, 30, 0.2);
+        }
+
+        /* Scanner Laser Line */
+        @keyframes scanning {
+            0% { top: 0%; opacity: 0.8; }
+            50% { opacity: 0.15; }
+            100% { top: 100%; opacity: 0.8; }
+        }
+        .scanner-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(74, 225, 118, 0.8), transparent);
+            box-shadow: 0 0 8px rgba(74, 225, 118, 0.7);
+            animation: scanning 3.5s linear infinite;
+        }
+
+        /* Interactive Buttons */
+        .btn-premium {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-premium::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: all 0.5s ease;
+        }
+        .btn-premium:hover::after {
+            left: 100%;
+        }
+        .btn-premium:hover {
+            transform: translateY(-1px);
+        }
+        .btn-premium:active {
+            transform: translateY(1px);
+        }
+
+        /* Sleek Left border highlights */
+        .sidebar-active {
+            background: linear-gradient(90deg, rgba(74, 225, 118, 0.1) 0%, rgba(23, 31, 51, 0.1) 100%) !important;
+            border-left: 3px solid #4be277 !important;
+            color: #4be277 !important;
+        }
+
+        /* Pulsing joint keyframe */
+        @keyframes pulse-joint {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.35); opacity: 0.4; }
+        }
+        .joint-pulse {
+            animation: pulse-joint 2s infinite ease-in-out;
+            transform-origin: center;
+        }
+
+        /* Custom Toast notification */
+        .custom-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: rgba(23, 31, 51, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(74, 225, 118, 0.3);
+            color: #4be277;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .custom-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md h-screen overflow-hidden flex flex-col antialiased relative">
+<div class="bg-grid"></div>
+
+<!-- Top App Bar -->
+<header class="bg-surface-container/60 backdrop-blur-md border-b border-outline-variant/40 flex justify-between items-center w-full px-gutter py-4 docked full-width top-0 z-50 flat no shadows shrink-0 relative">
+<div class="flex items-center gap-4">
+<button class="text-on-surface hover:bg-surface-container-highest/60 transition-colors p-2 rounded-full active:scale-95 duration-150">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">front_hand</span>
+<div>
+<h1 class="text-headline-md font-headline-md font-bold text-on-surface m-0 leading-tight">Nhận Diện Ngôn Ngữ Ký Hiệu Tay</h1>
+<p class="text-body-md font-body-md text-on-surface-variant m-0 leading-tight">Thực hiện các cử chỉ tay để hiển thị chữ cái</p>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="settings" class="text-on-surface-variant hover:bg-surface-container-highest/60 transition-colors p-2 rounded-full active:scale-95 duration-150">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button aria-label="help" class="text-on-surface-variant hover:bg-surface-container-highest/60 transition-colors p-2 rounded-full active:scale-95 duration-150">
+<span class="material-symbols-outlined">help</span>
+</button>
+<button aria-label="notifications" class="text-on-surface-variant hover:bg-surface-container-highest/60 transition-colors p-2 rounded-full active:scale-95 duration-150 relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full glow-red"></span>
+</button>
+<div class="ml-4 pl-4 border-l border-outline-variant/40">
+<img alt="User profile avatar" class="w-10 h-10 rounded-full border-2 border-primary/80 glow-green object-cover hover:scale-105 transition-transform duration-200 cursor-pointer" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8KTsHSiJszngd-EZbBSBAgrYFQQNUov720g10fS_cUDVoCkemDumrKuoS-elXkfLc9wOVThskDvKaCio2Lw3FFglciYWOY4GUFZFzwrzIRGcZy-PudY4EVmk26P5zkMc3Mgu3daTcMvQEWsQw8jt-odqucaaiEvtxjPRzn44oF6O5wgFuSh8Hw5sens0nC5WtOuiZJna1_tPGTSD-y5dcOub0zIN0knLL0-pDUaq9jnUqv9_6BcSRg6YRV85EVnKSXtEQtMmGxME"/>
+</div>
+</div>
+</header>
+
+<div class="flex flex-1 overflow-hidden relative z-10">
+<!-- Side Navigation -->
+<nav class="bg-surface-container-low/40 backdrop-blur-md border-r border-outline-variant/30 flex flex-col h-full py-panel-padding w-64 shrink-0 overflow-y-auto hidden md:flex z-40 flat no shadows">
+<div class="px-gutter mb-8 flex items-center gap-3">
+<div class="w-10 h-10 bg-primary-container/80 rounded-lg flex items-center justify-center shrink-0 shadow-md">
+<span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">front_hand</span>
+</div>
+<div>
+<h2 class="text-label-md font-bold text-on-surface m-0 leading-tight">Hệ Thống</h2>
+<span class="text-label-sm font-label-sm text-primary font-semibold">V1.0 Stable</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 flex-1">
+<a class="sidebar-active rounded-lg mx-2 flex items-center gap-3 px-4 py-3 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="text-label-md font-bold">Bảng Điều Khiển</span>
+</a>
+<a class="text-on-surface-variant/80 hover:text-on-surface hover:bg-surface-container-highest/40 mx-2 flex items-center gap-3 px-4 py-3 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="text-label-md font-medium">Lịch Sử</span>
+</a>
+<a class="text-on-surface-variant/80 hover:text-on-surface hover:bg-surface-container-highest/40 mx-2 flex items-center gap-3 px-4 py-3 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="text-label-md font-medium">Thư Viện</span>
+</a>
+<a class="text-on-surface-variant/80 hover:text-on-surface hover:bg-surface-container-highest/40 mx-2 flex items-center gap-3 px-4 py-3 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-label-md font-medium">Cài Đặt</span>
+</a>
+</div>
+<div class="px-gutter mt-auto pt-6 border-t border-outline-variant/30">
+<button id="sidebar-trigger-btn" class="w-full btn-premium bg-primary-container hover:bg-primary text-on-primary-container py-3 px-4 rounded-lg text-label-md font-bold flex justify-center items-center gap-2 mb-4 shadow-md active:scale-95 duration-150">
+<span class="material-symbols-outlined text-[20px]">videocam</span>
+                    Bắt Đầu Nhận Diện
+                </button>
+<a class="text-on-surface-variant/70 hover:text-on-surface hover:bg-surface-container-highest/40 mx-2 flex items-center gap-3 px-4 py-3 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-label-md font-medium">Đăng Xuất</span>
+</a>
+</div>
+</nav>
+
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col lg:flex-row p-gutter gap-gutter overflow-y-auto">
+<!-- Primary Zone (Left) -->
+<div class="flex-1 flex flex-col gap-gutter min-w-0">
+<!-- Video Stream Container -->
+<div class="glass-panel rounded-xl overflow-hidden flex flex-col min-h-[420px] relative shadow-lg">
+<div class="p-4 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-highest/40 backdrop-blur-sm z-10">
+<div class="flex items-center gap-2">
+<span id="camera-pulse-dot" class="w-2.5 h-2.5 rounded-full bg-primary glow-green animate-pulse"></span>
+<span id="camera-title" class="text-label-md font-bold text-on-surface">Camera (Video Stream)</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant">
+<span id="fps-label" class="text-label-sm font-semibold text-primary/80">30 FPS</span>
+<span class="material-symbols-outlined text-[20px] hover:text-primary transition-colors cursor-pointer active:scale-90">fullscreen</span>
+</div>
+</div>
+<div class="flex-1 relative bg-slate-950 flex items-center justify-center overflow-hidden">
+<!-- Video Feed Placeholder -->
+<div id="camera-feed-bg" class="absolute inset-0 bg-[#0e1626] flex items-center justify-center transition-all duration-300">
+<span id="camera-placeholder-icon" class="material-symbols-outlined text-[64px] text-on-surface-variant/30 select-none">videocam</span>
+</div>
+
+<!-- Status indicator label -->
+<div id="camera-status-container" class="absolute bottom-4 left-4 bg-slate-900/90 backdrop-blur-md border border-outline-variant/60 rounded-lg px-4 py-2.5 flex items-center gap-3.5 shadow-lg transition-all duration-300">
+<span id="camera-status-dot" class="w-3 h-3 rounded-full bg-primary glow-green animate-pulse"></span>
+<span id="camera-status-text" class="text-label-sm font-bold text-primary tracking-wide">HỆ THỐNG ĐANG HOẠT ĐỘNG</span>
+</div>
+</div>
+</div>
+
+<!-- Recognition Result Container -->
+<div class="glass-panel rounded-xl p-panel-padding flex-1 flex flex-col justify-between min-h-[220px]">
+<h3 class="text-label-md font-bold text-on-surface-variant mb-3">Chữ cái được nhận diện:</h3>
+<div class="flex-1 flex items-stretch justify-center w-full gap-4">
+<div id="recognized-letter-box" class="text-headline-xl font-headline-xl text-primary text-glow bg-surface-lowest/40 rounded-xl border border-outline-variant/60 flex-1 flex items-center justify-center font-mono font-bold select-all tracking-wider">
+        F
+    </div>
+<button id="confirm-btn" class="btn-premium bg-primary-container hover:bg-primary text-on-primary-container px-8 rounded-xl text-headline-md font-bold transition-all flex flex-col items-center justify-center gap-2 shadow-lg hover:shadow-primary/20 active:scale-95 duration-150">
+<span class="material-symbols-outlined text-3xl">check_circle</span>
+<span>Xác nhận</span>
+</button>
+</div>
+</div>
+
+<!-- Chỉnh sửa văn bản -->
+<div class="glass-panel rounded-xl p-panel-padding flex flex-col gap-4 shadow-lg">
+<div class="flex items-center justify-between mb-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant">edit_note</span>
+<h3 class="text-headline-md font-bold text-on-surface m-0 text-lg">Chỉnh sửa văn bản</h3>
+</div>
+<button id="reset-btn" aria-label="Đặt Lại" class="text-tertiary border border-tertiary/40 hover:border-tertiary hover:bg-tertiary/10 p-2.5 rounded-lg transition-all active:rotate-180 duration-300 flex items-center justify-center" title="Đặt lại hệ thống">
+<span class="material-symbols-outlined text-[20px]">refresh</span>
+</button>
+</div>
+<div class="grid grid-cols-3 gap-3 mb-1">
+<button id="backspace-btn" class="bg-surface-container/40 hover:bg-surface-container border border-outline-variant/50 hover:border-outline-variant text-on-surface py-2 rounded-lg text-label-sm font-bold transition-all hover:-translate-y-0.5 active:translate-y-0 duration-200 flex flex-col items-center justify-center gap-1.5 h-[80px] shadow-sm hover:shadow-md group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:scale-110 transition-transform">backspace</span>
+<span>Xóa Ký Tự</span>
+</button>
+<button id="space-btn" class="bg-surface-container/40 hover:bg-surface-container border border-outline-variant/50 hover:border-outline-variant text-on-surface py-2 rounded-lg text-label-sm font-bold transition-all hover:-translate-y-0.5 active:translate-y-0 duration-200 flex flex-col items-center justify-center gap-1.5 h-[80px] shadow-sm hover:shadow-md group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:scale-110 transition-transform">space_bar</span>
+<span>Thêm Khoảng</span>
+</button>
+<button id="clear-btn" class="bg-surface-container/40 hover:bg-surface-container border border-outline-variant/50 hover:border-outline-variant text-error py-2 rounded-lg text-label-sm font-bold transition-all hover:-translate-y-0.5 active:translate-y-0 duration-200 flex flex-col items-center justify-center gap-1.5 h-[80px] shadow-sm hover:shadow-md group">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">delete_sweep</span>
+<span>Xóa Tất Cả</span>
+</button>
+</div>
+<!-- Locked Actions Placeholder -->
+<div class="grid grid-cols-3 gap-3 opacity-40">
+<div class="bg-surface-container/20 border border-outline-variant/30 rounded-lg h-[54px] flex items-center justify-center cursor-not-allowed hover:bg-surface-container/30 transition-colors">
+<span class="text-label-sm font-semibold text-on-surface-variant">Thêm</span>
+</div>
+<div class="bg-surface-container/20 border border-outline-variant/30 rounded-lg h-[54px] flex items-center justify-center cursor-not-allowed hover:bg-surface-container/30 transition-colors">
+<span class="text-label-sm font-semibold text-on-surface-variant">Sửa</span>
+</div>
+<div class="bg-surface-container/20 border border-outline-variant/30 rounded-lg h-[54px] flex items-center justify-center cursor-not-allowed hover:bg-surface-container/30 transition-colors">
+<span class="text-label-sm font-semibold text-on-surface-variant">Xóa</span>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Control Zone (Right) -->
+<div class="w-full lg:w-[380px] shrink-0 flex flex-col gap-gutter">
+<!-- Panel 1: Điều Khiển -->
+<div class="glass-panel rounded-xl p-panel-padding flex flex-col gap-4 shadow-lg">
+<div class="flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-on-surface-variant">tune</span>
+<h3 class="text-headline-md font-bold text-on-surface m-0 text-lg">Điều Khiển Camera</h3>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<button id="start-btn" class="btn-premium bg-primary-container hover:bg-primary text-on-primary-container py-3 px-4 rounded-lg text-label-md font-bold transition-all active:scale-95 duration-200 flex justify-center items-center gap-2 shadow-md hover:shadow-primary/10">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                            Bắt Đầu
+                        </button>
+<button id="stop-btn" class="btn-premium bg-error-container hover:bg-error hover:text-on-error py-3 px-4 rounded-lg text-label-md font-bold transition-all active:scale-95 duration-200 flex justify-center items-center gap-2 shadow-md hover:shadow-error/10">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">stop</span>
+                            Dừng
+                        </button>
+</div>
+</div>
+
+<!-- Created text Area -->
+<div class="glass-panel rounded-xl p-panel-padding flex flex-col gap-4 shadow-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">keyboard</span>
+<h3 class="text-label-md font-bold text-on-surface m-0">Văn bản đã tạo:</h3>
+</div>
+<div class="bg-surface-lowest/50 border border-outline-variant/60 rounded-lg p-5 relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent pointer-events-none"></div>
+<div class="flex flex-wrap items-end w-full gap-y-1">
+<span id="output-text" class="text-headline-md font-bold text-primary tracking-[0.12em] text-glow font-mono break-all">BẠN CÓ KHỎE KHÔNG</span>
+<span id="output-caret" class="w-[3px] h-8 bg-primary ml-1 animate-pulse shadow-[0_0_8px_#4be277] shrink-0"></span>
+</div>
+<button id="copy-text-btn" class="absolute top-3 right-3 text-on-surface-variant hover:text-primary hover:bg-surface-container-highest/60 p-2.5 rounded-lg transition-all active:scale-90 flex items-center justify-center" title="Sao chép văn bản">
+<span class="material-symbols-outlined text-[22px]">content_copy</span>
+</button>
+</div>
+</div>
+
+<!-- Panel 3: Danh sách chữ đã lưu -->
+<div class="glass-panel rounded-xl flex flex-col min-h-[300px] overflow-hidden shadow-lg">
+<div class="p-4 border-b border-outline-variant/40 bg-surface-container-highest/40 backdrop-blur-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant">format_list_bulleted</span>
+<h3 class="text-headline-md font-bold text-on-surface m-0 text-lg">Danh sách chữ đã lưu</h3>
+</div>
+<div class="flex-1 overflow-y-auto p-2.5">
+<ul class="flex flex-col gap-1.5 m-0 p-0 list-none">
+<li class="gesture-item flex items-center justify-between p-3 rounded-lg hover:bg-surface-container/70 border border-transparent hover:border-outline-variant/20 transition-all cursor-pointer group" data-char="F" data-name="Nắm Tay">
+<div class="flex items-center gap-3">
+<span class="text-2xl transition-transform group-hover:scale-115">✊</span>
+<span class="text-body-md font-bold text-on-surface-variant group-hover:text-on-surface transition-colors">Nắm Tay</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-all">arrow_right_alt</span>
+<span class="w-8 h-8 rounded bg-surface-bright border border-outline-variant/60 flex items-center justify-center text-label-md font-bold text-primary text-glow-orange group-hover:scale-105 transition-all">F</span>
+</div>
+</li>
+<li class="gesture-item flex items-center justify-between p-3 rounded-lg hover:bg-surface-container/70 border border-transparent hover:border-outline-variant/20 transition-all cursor-pointer group" data-char="P" data-name="Mở Hàng">
+<div class="flex items-center gap-3">
+<span class="text-2xl transition-transform group-hover:scale-115">✋</span>
+<span class="text-body-md font-bold text-on-surface-variant group-hover:text-on-surface transition-colors">Mở Hàng</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-all">arrow_right_alt</span>
+<span class="w-8 h-8 rounded bg-surface-bright border border-outline-variant/60 flex items-center justify-center text-label-md font-bold text-primary text-glow-orange group-hover:scale-105 transition-all">P</span>
+</div>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<!-- Custom toast wrapper -->
+<div id="toast-wrapper" class="custom-toast">
+    <span class="material-symbols-outlined">info</span>
+    <span id="toast-message">Thông báo ở đây</span>
+</div>
+
+<!-- Interactive functionality script -->
+<script>
+    // System state
+    let isCameraActive = true;
+    let currentRecognizedLetter = 'F';
+
+    // DOM Elements
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const sidebarTriggerBtn = document.getElementById('sidebar-trigger-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const confirmBtn = document.getElementById('confirm-btn');
+    const backspaceBtn = document.getElementById('backspace-btn');
+    const spaceBtn = document.getElementById('space-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const copyTextBtn = document.getElementById('copy-text-btn');
+
+    const cameraFeedBg = document.getElementById('camera-feed-bg');
+    const cameraPulseDot = document.getElementById('camera-pulse-dot');
+    const cameraStatusDot = document.getElementById('camera-status-dot');
+    const cameraStatusText = document.getElementById('camera-status-text');
+    const cameraOfflineMsg = document.getElementById('camera-offline-msg');
+    const cameraScanner = document.getElementById('camera-scanner');
+    const cameraJoints = document.getElementById('camera-joints');
+    const recognizedLetterBox = document.getElementById('recognized-letter-box');
+    const outputText = document.getElementById('output-text');
+    const fpsLabel = document.getElementById('fps-label');
+    const toastWrapper = document.getElementById('toast-wrapper');
+    const toastMessage = document.getElementById('toast-message');
+
+    // Toast function
+    function showToast(message, type = 'info') {
+        toastMessage.textContent = message;
+        toastWrapper.className = 'custom-toast show';
+        if (type === 'error') {
+            toastWrapper.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+            toastWrapper.style.color = '#ef4444';
+        } else {
+            toastWrapper.style.borderColor = 'rgba(74, 225, 118, 0.4)';
+            toastWrapper.style.color = '#4be277';
+        }
+        setTimeout(() => {
+            toastWrapper.classList.remove('show');
+        }, 3000);
+    }
+
+    // Set Camera state UI
+    function setCameraState(active) {
+        isCameraActive = active;
+        if (active) {
+            cameraPulseDot.className = "w-2.5 h-2.5 rounded-full bg-primary glow-green animate-pulse";
+            cameraStatusDot.className = "w-3 h-3 rounded-full bg-primary glow-green animate-pulse";
+            cameraStatusText.textContent = "HỆ THỐNG ĐANG HOẠT ĐỘNG";
+            cameraStatusText.className = "text-label-sm font-bold text-primary tracking-wide";
+            cameraOfflineMsg.classList.add('hidden');
+            cameraScanner.classList.remove('hidden');
+            cameraJoints.style.opacity = "0.5";
+            fpsLabel.textContent = "30 FPS";
+            fpsLabel.className = "text-label-sm font-semibold text-primary/80";
+            cameraFeedBg.style.filter = "none";
+            showToast("Đã kích hoạt Camera & hệ thống nhận diện");
+        } else {
+            cameraPulseDot.className = "w-2.5 h-2.5 rounded-full bg-error glow-red animate-pulse";
+            cameraStatusDot.className = "w-3 h-3 rounded-full bg-error glow-red animate-pulse";
+            cameraStatusText.textContent = "HỆ THỐNG ĐÃ TẠM DỪNG";
+            cameraStatusText.className = "text-label-sm font-bold text-error tracking-wide";
+            cameraOfflineMsg.classList.remove('hidden');
+            cameraOfflineMsg.classList.add('flex');
+            cameraScanner.classList.add('hidden');
+            cameraJoints.style.opacity = "0.05";
+            fpsLabel.textContent = "0 FPS";
+            fpsLabel.className = "text-label-sm font-semibold text-error/80";
+            cameraFeedBg.style.filter = "brightness(0.3) grayscale(0.5)";
+            showToast("Đã tắt Camera và dừng nhận diện", "error");
+        }
+    }
+
+    // Button event listeners
+    startBtn.addEventListener('click', () => setCameraState(true));
+    sidebarTriggerBtn.addEventListener('click', () => setCameraState(true));
+    stopBtn.addEventListener('click', () => setCameraState(false));
+
+    // Gesture list item selection click
+    document.querySelectorAll('.gesture-item').forEach(item => {
+        item.addEventListener('click', () => {
+            if (!isCameraActive) {
+                showToast("Vui lòng kích hoạt camera trước", "error");
+                return;
+            }
+            const char = item.getAttribute('data-char');
+            const name = item.getAttribute('data-name');
+            currentRecognizedLetter = char;
+            recognizedLetterBox.textContent = char;
+            recognizedLetterBox.classList.add('scale-105');
+            setTimeout(() => recognizedLetterBox.classList.remove('scale-105'), 150);
+            showToast(`Cử chỉ: ${name} -> Chữ: ${char}`);
+        });
+    });
+
+    // Confirmation logic
+    confirmBtn.addEventListener('click', () => {
+        if (!isCameraActive) {
+            showToast("Vui lòng kích hoạt camera trước", "error");
+            return;
+        }
+        const text = outputText.textContent.trim();
+        outputText.textContent = text + currentRecognizedLetter;
+        showToast(`Đã thêm ký tự: ${currentRecognizedLetter}`);
+    });
+
+    // Text editing functions
+    backspaceBtn.addEventListener('click', () => {
+        const text = outputText.textContent;
+        if (text.length > 0) {
+            outputText.textContent = text.slice(0, -1);
+            showToast("Đã xóa ký tự cuối");
+        }
+    });
+
+    spaceBtn.addEventListener('click', () => {
+        outputText.textContent = outputText.textContent + " ";
+        showToast("Đã thêm khoảng trắng");
+    });
+
+    clearBtn.addEventListener('click', () => {
+        outputText.textContent = "";
+        showToast("Đã xóa toàn bộ văn bản");
+    });
+
+    resetBtn.addEventListener('click', () => {
+        outputText.textContent = "";
+        recognizedLetterBox.textContent = "F";
+        currentRecognizedLetter = "F";
+        setCameraState(true);
+        showToast("Đã thiết lập lại hệ thống");
+    });
+
+    // Copy to clipboard
+    copyTextBtn.addEventListener('click', () => {
+        const text = outputText.textContent;
+        if (!text) {
+            showToast("Không có văn bản nào để sao chép", "error");
+            return;
+        }
+        navigator.clipboard.writeText(text)
+            .then(() => showToast("Đã sao chép văn bản vào clipboard!"))
+            .catch(() => showToast("Không thể sao chép văn bản", "error"));
+    });
+</script>
+</body></html>
